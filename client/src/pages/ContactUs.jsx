@@ -50,7 +50,7 @@ const ContactUs = () => {
       message: contactData.message,
     };
 
-   
+    // Reset form after submission
     setTimeout(() => {
       setContactData({
         fullName: "",
@@ -115,7 +115,7 @@ const ContactUs = () => {
               />
             </div>
 
-           
+            {/* Subject */}
             <div className="flex flex-col gap-2">
               <label htmlFor="subject">Subject</label>
               <input

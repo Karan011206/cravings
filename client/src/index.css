@@ -5,9 +5,64 @@
   --primary-text:#dfdff8;
   --secondary: #0046FF;
   --accent: #FF8040;
+  --accent-dark: #E85D2A;
   --success: #16A34A;
   --error: #DC2626;
   --warning: #F59E0B;
   --background: #F5F1DC;
   --text: #111827;
+  --route-line: #001BB7;
+
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+body {
+  font-family: var(--font-body);
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes route-dash {
+  to {
+    stroke-dashoffset: -200;
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-scroll 26s linear infinite;
+}
+
+.animate-route-dash {
+  animation: route-dash 12s linear infinite;
+}
+
+.animate-float-slow {
+  animation: float-slow 4.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-route-dash,
+  .animate-float-slow {
+    animation: none !important;
+  }
 }
