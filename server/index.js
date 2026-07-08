@@ -9,12 +9,16 @@ import UserRouter from "./src/router/user.route.js";
 import morgan from "morgan";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import path from "path";
 
 const app = express();
 
 app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
+
+// Serve uploaded profile photos statically, e.g. /uploads/user-123-abc.png
+app.use("/uploads", express.static(path.resolve("uploads")));
 
 app.use(morgan("dev"));
 

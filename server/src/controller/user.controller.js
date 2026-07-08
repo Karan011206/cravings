@@ -1,5 +1,6 @@
 import User from "../models/user.model.js";
 
+
 export const EditUserProfile = async (req, res, next) => {
   try {
     const { email, fullName, phone } = req.body;
@@ -19,6 +20,12 @@ export const EditUserProfile = async (req, res, next) => {
 
     existingUser.fullName = fullName;
     existingUser.phone = phone;
+
+    // If a new photo file was uploaded, build its public URL and save it
+    if (req.file) {
+      const photoUrl = `${req.protocol}://${req.get("host")}/uploads/${req.file.filename}`;
+      existingUser.photo = photoUrl;
+    }
 
     await existingUser.save();
 

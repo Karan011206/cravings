@@ -8,6 +8,8 @@ const Settings = () => {
 
   const [isEditable, setIsEditable] = useState(false);
   const [tempUser, setTempUser] = useState(user);
+  const [photoFile, setPhotoFile] = useState(null); // the actual File to upload
+  const [photoPreview, setPhotoPreview] = useState(user?.photo || ""); // local preview url
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -15,20 +17,44 @@ const Settings = () => {
     setTempUser((prev) => ({ ...prev, [name]: value }));
   };
 
+  const handlePhotoChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Basic client-side validation (mirrors the server-side rules)
+    const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error("Only JPG, PNG or WEBP images are allowed");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be under 5MB");
+      return;
+    }
+
+    setPhotoFile(file);
+    setPhotoPreview(URL.createObjectURL(file)); // instant preview
+  };
+
   const handleSave = async () => {
     setIsEditable(false);
 
-    const payLoad = {
-      email: tempUser.email.toLowerCase(),
-      fullName: tempUser.fullName,
-      phone: tempUser.phone,
-    };
-
-    console.log(payLoad);
+    // Use FormData so we can send the image file alongside the text fields
+    const formData = new FormData();
+    formData.append("email", tempUser.email.toLowerCase());
+    formData.append("fullName", tempUser.fullName);
+    formData.append("phone", tempUser.phone);
+    if (photoFile) {
+      formData.append("photo", photoFile);
+    }
 
     try {
-      const res = await api.put("/user/edit-profile", payLoad);
+      const res = await api.put("/user/edit-profile", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
       setUser(res.data.data);
+      setPhotoFile(null);
+      setPhotoPreview(res.data.data.photo);
       toast.success(res.data.message);
     } catch (error) {
       toast.error(
@@ -39,8 +65,27 @@ const Settings = () => {
   };
   return (
     <>
-      <div className="w-24 h-24 rounded-full overflow-hidden">
-        <img src={user.photo} alt="" className="w-full h-full object-cover" />
+      <div className="w-24 h-24 rounded-full overflow-hidden relative">
+        <img
+          src={photoPreview}
+          alt="Profile"
+          className="w-full h-full object-cover"
+        />
+        {isEditable === true && (
+          <label
+            htmlFor="photo-upload"
+            className="absolute inset-0 flex items-center justify-center bg-black/40 text-white text-xs cursor-pointer opacity-0 hover:opacity-100 transition-opacity"
+          >
+            Change
+            <input
+              id="photo-upload"
+              type="file"
+              accept="image/jpeg,image/jpg,image/png,image/webp"
+              className="hidden"
+              onChange={handlePhotoChange}
+            />
+          </label>
+        )}
       </div>
       {isEditable === true ? (
         <>
@@ -80,7 +125,15 @@ const Settings = () => {
 
       {isEditable === true ? (
         <>
-          <button onClick={() => setIsEditable(false)} className="border p-3 ">
+          <button
+            onClick={() => {
+              setIsEditable(false);
+              setTempUser(user);
+              setPhotoFile(null);
+              setPhotoPreview(user.photo);
+            }}
+            className="border p-3 "
+          >
             Cancel
           </button>
           <button onClick={handleSave} className="border p-3 ">
